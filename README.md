@@ -1,5 +1,14 @@
 # ratatui-e2e
 
+> **Status: archived, not published.** This crate exists as a reference
+> extraction, not as a live package on crates.io. See [Why this is
+> archived](#why-this-is-archived) below. If you want a maintained
+> PTY-based TUI testing library, use [`terminal-testlib`][] (aka
+> `ratatui-testlib` on crates.io) — it is a superset of what this crate
+> aimed at. If you want the minimal grid-reconstruction primitive for
+> your own test helpers, read [`src/lib.rs`](src/lib.rs) — it is ~280
+> lines, one dependency, Apache-2.0, copy freely.
+
 Terminal cell-grid reconstruction for end-to-end testing of [ratatui][] TUIs
 (and any other terminal application that positions output explicitly via
 ANSI/VT100 escape sequences).
@@ -198,9 +207,57 @@ ships the `drain_until` / `send_keys` / env-isolation patterns documented in
 the lessons-learned section. For now, copy them out of the section above and
 adapt to your PTY library.
 
+## Why this is archived
+
+This crate was extracted from the [ostk][] test suite on 2026-04-07 after a
+long conversation traced a feeling Scott had that "we built a TUI test
+framework once and discarded it, and now we need it again." The extraction
+was clean: `TermGrid` is ~280 lines, tests pass, CI is green, docs are
+complete. Then, after publishing the repo and going to design a companion
+`pty-helpers` module, I (the assistant helping Scott) searched crates.io for
+prior art and discovered [`terminal-testlib`][] — already published December
+2025, by Raibid Labs, maintained, MIT-licensed, a superset of what
+`ratatui-e2e` aimed at. It uses `portable-pty` + `termwiz` (the wezterm
+terminal state machine, more correct on edge cases than our hand-rolled
+CSI handler) + `vtparse` + `insta` snapshot testing + async harness via
+tokio + Bevy ECS integration + Sixel graphics.
+
+We stopped and thought about it honestly. The conclusion was that publishing
+`ratatui-e2e` as a competing crate would be splintering the ecosystem for a
+marginal dep-footprint win, and that publishing is a maintenance commitment
+neither Scott nor I were going to honor weekly. Unmaintained published
+crates are vanity. Instead:
+
+1. **`TermGrid` stays inline in ostk's test suite** at
+   `tests/tui_pty_integration.rs`. It serves ostk's dogfooding needs and
+   keeps test/runtime PTY symmetry (ostk's daemon uses its own
+   `PtyCapture`, not `portable-pty`; our tests exercise the same layer).
+2. **The lessons-learned section below is the irreducible value.** It
+   documents four classes of bug we surfaced while building and tightening
+   this framework, each with bad-vs-good code examples. The knowledge is
+   universal to PTY-based TUI testing, regardless of which library you use.
+3. **This repo stays as an archived reference.** The git history is clean,
+   the CI run is green, the code works. If you want to vendor it into your
+   own project as a starting point, or read it to understand how to do
+   grid reconstruction in a tiny dep footprint, it's here. But it will
+   not be published to crates.io, and no `v0.2.0` is planned.
+
+The pattern this episode named in ostk's decision log is
+`EXTRACT_WISDOM_NOT_CODE`: when prior art subsumes an extraction target,
+contribute the findings (or preserve them internally), do not publish a
+competing surface. Search for prior art *before* extracting, not after. The
+failure mode this prevents is parallel discovery without prior-art search,
+which is a sibling of the discard-without-capture failure mode we'd named
+earlier the same day.
+
+If this README is useful to you, the lessons-learned section is the part
+that matters. Take it.
+
 ## License
 
 Apache-2.0. See [LICENSE-APACHE](LICENSE-APACHE).
+
+[`terminal-testlib`]: https://github.com/raibid-labs/terminal-testlib
 
 ## Contributing
 
