@@ -1,0 +1,17 @@
+[package]
+name = "ratatui-e2e"
+version = "0.1.0"
+edition = "2024"
+authors = ["Scott Meyer <scotty2012@gmail.com>"]
+description = "Terminal cell-grid reconstruction for end-to-end testing of ratatui TUIs. Parses VT100/ANSI escape sequences from raw PTY output and produces a queryable grid you can write behavioral assertions against."
+repository = "https://github.com/os-tack/ratatui-e2e"
+license = "Apache-2.0"
+keywords = ["ratatui", "terminal", "tui", "testing", "vt100"]
+categories = ["command-line-interface", "development-tools::testing"]
+readme = "README.md"
+
+[dependencies]
+vte = "0.15"
+
+[dev-dependencies]
+# Minimal — examples and tests use only the public API.
